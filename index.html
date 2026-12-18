@@ -64,8 +64,8 @@ footer a:hover{color:var(--ac)}
     </div>
   </div>
   <div class="panel">
-    <div id="drop" style="border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--dim);font-size:12.5px;cursor:pointer">Click to upload a long video<br><span style="font-size:11px;color:var(--dim)">mp4 / webm, with audio</span></div>
-    <input type="file" id="file" accept="video/*" hidden>
+    <label for="file" id="drop" style="display:block;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--dim);font-size:12.5px;cursor:pointer">Tap or click to upload a long video<br><span style="font-size:11px;color:var(--dim)">mp4 / webm, with audio · or drag a file here</span></label>
+    <input type="file" id="file" accept="video/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)">
     <label>Clip length</label>
     <select id="len"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select>
     <label>Framing (pan the crop)</label>
@@ -87,7 +87,11 @@ var $=function(i){return document.getElementById(i)};
 var cv=$('cv'),ctx=cv.getContext('2d'),video=null,sugs=[],sel=-1,pan=.5,exporting=false;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
 function fmt(s){var m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+(r<10?'0':'')+r}
-$('drop').addEventListener('click',function(){$('file').click()});
+function loadFile(f){if(!f)return;var dt=new DataTransfer();try{dt.items.add(f)}catch(e){return}
+  $('file').files=dt.files;$('file').dispatchEvent(new Event('change'))}
+['dragover','dragenter'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();$('drop').style.borderColor='var(--ac)'})});
+['dragleave','drop'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();$('drop').style.borderColor='var(--line)'})});
+document.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)loadFile(f)});
 $('file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
   video=document.createElement('video');video.src=URL.createObjectURL(f);video.playsInline=true;video.muted=false;
   video.addEventListener('loadedmetadata',function(){
