@@ -94,6 +94,7 @@ $('file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)re
     $('analyze').disabled=false;$('meta').textContent='Loaded '+fmt(video.duration)+' ('+video.duration.toFixed(0)+'s). Analyze to find the strong moments.';drawFrame(0);
   });
   video.addEventListener('seeked',function(){drawFrame(video.currentTime)});
+  video.addEventListener('loadeddata',function(){drawFrame(0)});
   video.addEventListener('error',function(){$('meta').textContent="Couldn't read this file. Try an MP4 (H.264) or WebM export of the video."});
 });
 $('len').addEventListener('change',function(){if(sugs.length)buildSugs()});
@@ -102,7 +103,7 @@ function drawFrame(t){
   var W=cv.width,H=cv.height;
   ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   if(!video||!video.videoWidth){return}
-  if(video.readyState<2){requestAnimationFrame(function(){drawFrame(t)});return}
+  if(video.readyState<2){return}
   var target=9/16,vw=video.videoWidth,vh=video.videoHeight;
   var cropW=Math.min(vw,vh*target),cropH=cropW/target;
   var cx=pan*(vw-cropW),cy=(vh-cropH)/2;
