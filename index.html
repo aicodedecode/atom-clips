@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATom Clips — free long-video to Shorts converter</title>
+<meta name="description" content="Find the best moments in a long video and export them as vertical 9:16 Shorts. Audio-energy suggestions, in-browser export. Free.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='12' fill='%23e6b450' text-anchor='middle'%3ECl%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b0e;--panel:rgba(255,255,255,.03);--panel2:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--line2:rgba(230,180,80,.35);--tx:#ece9e2;--mut:#9b968b;--dim:#6d6960;--ac:#e6b450;--acs:rgba(230,180,80,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--acs);border:1px solid rgba(230,180,80,.25);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:13px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600}
+.brand small{display:block;color:var(--dim);font-size:10.5px;font-weight:400}
+a{color:inherit;text-decoration:none}
+.hero{padding:40px 0 18px}
+.kick{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.02em;margin:10px 0 8px;line-height:1.08}
+.lead{color:var(--mut);max-width:640px;font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-size:11.5px;color:var(--dim);margin:10px 0 6px;letter-spacing:.3px}
+select,input[type=range]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 12px;font:inherit;font-size:13px;outline:none;accent-color:#e6b450}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ac);color:#161206;border:none;border-radius:11px;padding:11px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;width:100%;justify-content:center;margin-top:10px}
+.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stage{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.stage canvas{display:block;width:100%}
+.sug{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;background:var(--panel2)}
+.sug.on{border-color:var(--ac)}
+.sug .mono{font-family:'JetBrains Mono',monospace;color:var(--ac);font-size:12px}
+.sug small{color:var(--dim)}
+.meta{color:var(--dim);font-size:11.5px;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a:hover{color:var(--ac)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ac);color:#161206;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="brand" href="/"><span class="tile">Cl</span><span>ATom Clips<small>powered by profitai.in</small></span></a>
+  <span style="color:var(--dim);font-size:11px;font-family:'JetBrains Mono',monospace">free · no signup</span>
+</nav>
+<div class="hero">
+  <span class="kick">long form → shorts</span>
+  <h1>Find the moment.<br>Export the Short.</h1>
+  <p class="lead">ATom reads the audio energy of your video, proposes the three strongest stretches, and exports any of them as a vertical 9:16 clip with your subject centered.</p>
+</div>
+<div class="cols">
+  <div>
+    <div class="stage"><canvas id="cv" width="405" height="720"></canvas></div>
+    <div class="panel" style="margin-top:12px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn ghost" id="play" style="width:auto;margin-top:0" disabled>▶ Preview clip</button>
+        <span class="meta" id="tstat" style="margin:0">no clip selected</span>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div id="drop" style="border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--dim);font-size:12.5px;cursor:pointer">Click to upload a long video<br><span style="font-size:11px;color:var(--dim)">mp4 / webm, with audio</span></div>
+    <input type="file" id="file" accept="video/*" hidden>
+    <label>Clip length</label>
+    <select id="len"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select>
+    <label>Framing (pan the crop)</label>
+    <input type="range" id="panx" min="0" max="1000" value="500">
+    <button class="btn ghost" id="analyze" disabled>Analyze audio &amp; suggest moments</button>
+    <div id="sugs"></div>
+    <button class="btn" id="export" disabled>Export selected clip · 9:16 WebM</button>
+    <p class="meta" id="meta">Export plays the clip once at real speed while recording vertically. Keep this tab in front.</p>
+  </div>
+</div>
+<footer>
+  <span>© 2026 <a href="https://profitai.in" target="_blank" rel="noopener">profitai.in</a></span>
+  <span>9:16, 30 fps, with the original audio</span>
+</footer>
+</div>
+<div class="toast" id="toast">Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var cv=$('cv'),ctx=cv.getContext('2d'),video=null,sugs=[],sel=-1,pan=.5,exporting=false;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
+function fmt(s){var m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+(r<10?'0':'')+r}
+$('drop').addEventListener('click',function(){$('file').click()});
+$('file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+  video=document.createElement('video');video.src=URL.createObjectURL(f);video.playsInline=true;video.muted=false;
+  video.addEventListener('loadedmetadata',function(){
+    $('analyze').disabled=false;$('meta').textContent='Loaded '+fmt(video.duration)+' ('+video.duration.toFixed(0)+'s). Analyze to find the strong moments.';drawFrame(0);
+  });
+});
+$('len').addEventListener('change',function(){if(sugs.length)buildSugs()});
+$('panx').addEventListener('input',function(){pan=this.value/1000;if(sel>-1)drawFrame(sugs[sel].t0)});
+function drawFrame(t){
+  var W=cv.width,H=cv.height;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(!video||!video.videoWidth){return}
+  var target=9/16,vw=video.videoWidth,vh=video.videoHeight;
+  var cropW=Math.min(vw,vh*target),cropH=cropW/target;
+  var cx=pan*(vw-cropW),cy=(vh-cropH)/2;
+  var wasT=video.currentTime;
+  try{ctx.drawImage(video,cx,cy,cropW,cropH,0,0,W,H)}catch(e){}
+}
+async function analyze(){
+  if(!video)return;
+  $('meta').textContent='Reading the audio track…';
+  try{
+    var resp=await fetch(video.src);var ab=await resp.arrayBuffer();
+    var actx=new (window.AudioContext||window.webkitAudioContext)();
+    var buf=await actx.decodeAudioData(ab);
+    var ch=buf.getChannelData(0),sr=buf.sampleRate,win=Math.floor(sr*.5);
+    var rms=[];
+    for(var i=0;i+win<ch.length;i+=win){var s=0;for(var j=0;j<win;j+=8){var v2=ch[i+j];s+=v2*v2}rms.push(Math.sqrt(s/(win/8)))}
+    var mx=Math.max.apply(null,rms)||1;
+    var cand=[];
+    for(var w2=2;w2<rms.length-2;w2++){var v3=(rms[w2-2]+rms[w2-1]+rms[w2]+rms[w2+1]+rms[w2+2])/5;if(v3>mx*.25)cand.push({t:w2*.5,e:v3/mx})}
+    cand.sort(function(a,b){return b.e-a.e});
+    var picked=[];
+    cand.forEach(function(c){
+      if(picked.length>=3)return;
+      if(picked.every(function(p){return Math.abs(p.peak-c.t)>=25}))picked.push({peak:c.t,e:c.e});
+    });
+    if(!picked.length)picked.push({peak:video.duration*.3,e:.3});
+    sugs=picked;buildSugs();
+    $('meta').textContent='Top '+sugs.length+' moment'+(sugs.length>1?'s':'')+' by audio energy. Click one, adjust the crop, export.';
+  }catch(e){$('meta').textContent='Could not read audio ('+(e&&e.message||'error')+'). Pick a moment manually below.';
+    sugs=[{peak:video.duration*.25,e:.5},{peak:video.duration*.55,e:.4},{peak:video.duration*.8,e:.3}];buildSugs();
+  }
+}
+function buildSugs(){
+  var len=+$('len').value;$('sugs').innerHTML='';
+  sugs.forEach(function(s,i){
+    var t0=Math.max(0,Math.min(s.peak-2,video.duration-len)),t1=Math.min(video.duration,t0+len);
+    s.t0=t0;s.t1=t1;
+    var d=document.createElement('div');d.className='sug'+(i===sel?' on':'');
+    d.innerHTML='<span>Moment '+(i+1)+'<br><small>'+fmt(t0)+' → '+fmt(t1)+' · '+Math.round(s.e*100)+'% energy</small></span><span class="mono">pick →</span>';
+    d.addEventListener('click',function(){sel=i;document.querySelectorAll('.sug').forEach(function(x){x.classList.remove('on')});d.classList.add('on');
+      video.currentTime=t0;drawFrame(t0);$('tstat').textContent=fmt(t0)+' → '+fmt(t1);$('export').disabled=false;});
+    $('sugs').appendChild(d);
+  });
+}
+$('analyze').addEventListener('click',analyze);
+var raf=0;
+function loop(){if(!video)return;drawFrame(video.currentTime);if(sel>-1)$('tstat').textContent=fmt(video.currentTime)+' / '+fmt(sugs[sel].t1);raf=requestAnimationFrame(loop)}
+$('play').addEventListener('click',async function(){
+  if(sel<0||!video)return;
+  cancelAnimationFrame(raf);video.currentTime=sugs[sel].t0;
+  try{await video.play()}catch(e){}
+  loop();
+  var iv=setInterval(function(){if(video.currentTime>=sugs[sel].t1){clearInterval(iv);cancelAnimationFrame(raf);raf=0;video.pause();drawFrame(sugs[sel].t0)}},200);
+});
+$('export').addEventListener('click',async function(){
+  if(sel<0||!video||exporting)return;exporting=true;
+  var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(m){return MediaRecorder.isTypeSupported(m)})||'';
+  var cs=cv.captureStream(30);
+  try{var ms=video.captureStream?video.captureStream():null;if(ms)ms.getAudioTracks().forEach(function(t){cs.addTrack(t)})}catch(e){}
+  var rec=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{});
+  var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  var t0=sugs[sel].t0,t1=sugs[sel].t1;
+  rec.onstop=function(){
+    var blob=new Blob(chunks,{type:'video/webm'});
+    var a=document.createElement('a');a.download='atom-clip-'+Math.round(t0)+'s.webm';a.href=URL.createObjectURL(blob);a.click();
+    $('meta').textContent='Exported '+(t1-t0).toFixed(0)+'s vertical clip · '+(blob.size/1048576).toFixed(1)+' MB.';exporting=false;
+  };
+  video.currentTime=t0;
+  rec.start(1000);
+  try{await video.play()}catch(e){}
+  loop();
+  setTimeout(function(){cancelAnimationFrame(raf);raf=0;video.pause();rec.stop();drawFrame(t0)},(t1-t0)*1000+400);
+  $('meta').textContent='Recording the vertical crop — the clip plays once. Keep this tab in front.';
+});
+</script>
+</body>
+</html>
